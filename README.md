@@ -1,43 +1,118 @@
-# 💫 About Me:
-Results-driven Backend Software Engineer with 3+ years of experience designing and building high-throughput, <br>scalable web systems and distributed microservices using Node.js, NestJS, and TypeScript. Specialist in database <br>performance tuning, advanced query optimization (MongoDB, PostgreSQL), asynchronous event-driven architectures <br>(Kafka, BullMQ), and resilient payment/subscription engine integrations. Dedicated to writing clean, maintainable <br>code with high test coverage and robust system reliability. 
+# Authentication application
 
+Sign up, sign in, and open a protected welcome page. The browser keeps the session in an httpOnly cookie. Passwords are stored only as bcrypt hashes.
 
-## 🌐 Socials:
+## Layout
 
-[![Discord](https://img.shields.io/badge/Discord-%237289DA.svg?logo=discord&logoColor=white)](https://discord.gg/https://discord.com/users/490960332618072081) [![Instagram](https://img.shields.io/badge/Instagram-%23E4405F.svg?logo=Instagram&logoColor=white)](https://instagram.com/@ABDELRAHMAN22187) [![LinkedIn](https://img.shields.io/badge/LinkedIn-%230077B5.svg?logo=linkedin&logoColor=white)](https://linkedin.com/in/www.linkedin.com/in/abdulrahman-muhammad-884609250) 
+| Path | What it is |
+| --- | --- |
+| `frontend/` | React + TypeScript (Vite) |
+| `backend/` | NestJS + Mongoose |
+| `docker-compose.yml` | Frontend, API, and MongoDB |
+| `Jenkinsfile` | Install, test, and build images |
+| `ansible/playbook.yml` | Install Docker and start the stack |
+| `AI.md` | How AI assistance was used |
 
-# 💻 Tech Stack
+## Rules the forms and the API both enforce
 
-**Backend**  
-![NestJS](https://img.shields.io/badge/NestJS-E0234E?style=flat-square&logo=nestjs&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-6DA55F?style=flat-square&logo=nodedotjs&logoColor=white)
-![Express](https://img.shields.io/badge/Express-404D59?style=flat-square&logo=express&logoColor=white)
-![Socket.io](https://img.shields.io/badge/Socket.io-010101?style=flat-square&logo=socketdotio&logoColor=white)
+- Email must be a valid address. It is stored in lowercase.
+- Name must be at least 3 characters after trimming, and at most 80.
+- Password must be 8 to 72 characters and include a letter, a number, and a special character (any non-alphanumeric character).
 
-**Data**  
-![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=flat-square&logo=mongodb&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=flat-square&logo=postgresql&logoColor=white)
-![Prisma](https://img.shields.io/badge/Prisma-3982CE?style=flat-square&logo=prisma&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white)
-![Redis](https://img.shields.io/badge/Redis-DD0031?style=flat-square&logo=redis&logoColor=white)
+The application page shows **Welcome to the application.** and a Logout button.
 
-**Messaging**  
-![Kafka](https://img.shields.io/badge/Apache_Kafka-231F20?style=flat-square&logo=apachekafka&logoColor=white)
-![BullMQ](https://img.shields.io/badge/BullMQ-DC382D?style=flat-square)
+## Environment
 
-**DevOps**  
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
-![Jenkins](https://img.shields.io/badge/Jenkins-D24939?style=flat-square&logo=jenkins&logoColor=white)
-![Ansible](https://img.shields.io/badge/Ansible-EE0000?style=flat-square&logo=ansible&logoColor=white)
-![AWS EC2](https://img.shields.io/badge/AWS_EC2-FF9900?style=flat-square&logo=amazonec2&logoColor=white)
-![Linux](https://img.shields.io/badge/Linux-FCC624?style=flat-square&logo=linux&logoColor=black)
-![Git](https://img.shields.io/badge/Git-F05033?style=flat-square&logo=git&logoColor=white)
+Copy `backend/.env.example` to `backend/.env` and set the variables there. `.env` is gitignored. Do not commit a real connection string or `JWT_SECRET`.
 
-**Payments & Testing**  
-![Stripe](https://img.shields.io/badge/Stripe-635BFF?style=flat-square&logo=stripe&logoColor=white)
-![PayPal](https://img.shields.io/badge/PayPal-003087?style=flat-square&logo=paypal&logoColor=white)
-![Jest](https://img.shields.io/badge/Jest-C21325?style=flat-square&logo=jest&logoColor=white)
-![Postman](https://img.shields.io/badge/Postman-FF6C37?style=flat-square&logo=postman&logoColor=white)
+| Variable | Purpose |
+| --- | --- |
+| `MONGODB_URI` | MongoDB connection string (`mongodb://` or `mongodb+srv://`) |
+| `JWT_SECRET` | HMAC secret, at least 16 characters |
+| `JWT_EXPIRES_IN` | Token lifetime, such as `1d` or `1h` |
+| `BCRYPT_COST` | bcrypt cost, 4–15. Use 12 outside tests |
+| `PORT` | API port. Default `3000` |
+| `CORS_ORIGIN` | Comma-separated browser origins |
+| `COOKIE_SECURE` | `true` only behind HTTPS. Leave `false` for local HTTP |
+| `NODE_ENV` | `development`, `test`, or `production` |
 
+Docker Compose does not read that file. It starts its own MongoDB and uses `JWT_SECRET` from the shell if you set one. Otherwise it uses a local development default and the API logs a warning. Set a unique `JWT_SECRET` before exposing the stack beyond your machine.
 
+## Run with Docker
+
+From the repository root, with Docker Compose v2:
+
+```bash
+docker compose up --build
+```
+
+- App: http://localhost:8080
+- API docs: http://localhost:8080/api/docs
+- API directly: http://localhost:3000
+
+The Compose MongoDB service is only for this local stack. It has no auth and its port is not published.
+
+## Run locally
+
+Requirements: Node.js 22 and a reachable MongoDB.
+
+```bash
+cd backend
+cp .env.example .env
+# edit .env
+npm install
+npm run start:dev
+```
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The Vite dev server proxies `/api` to `http://localhost:3000`, so the cookie stays on one origin. Open http://localhost:5173/signup.
+
+## Tests
+
+```bash
+cd backend && npm test
+cd frontend && npm test
+```
+
+Backend unit tests use Jest. The API suite uses Node's test runner against an in-memory MongoDB started by the test, never the URI in `.env`. Frontend tests use Vitest.
+
+`npm run build` in each app typechecks and produces a production build.
+
+## HTTP API
+
+| Method | Path | Auth |
+| --- | --- | --- |
+| `POST` | `/api/auth/signup` | Public. Sets the session cookie |
+| `POST` | `/api/auth/signin` | Public. Sets the session cookie |
+| `POST` | `/api/auth/logout` | Public. Clears the cookie |
+| `GET` | `/api/auth/me` | httpOnly cookie or `Authorization: Bearer` |
+| `GET` | `/api/health` | Public |
+| `GET` | `/api/docs` | Swagger UI |
+
+Sign-in failures use one message, `Invalid email or password.`, whether the email is unknown or the password is wrong. A duplicate email returns 409.
+
+## Jenkins and Ansible
+
+`Jenkinsfile` expects an agent with Node.js 22, npm, and Docker Compose v2. It installs dependencies, runs both test suites, builds both apps, and builds the Compose images. It does not receive a hosted database URI.
+
+Ansible, on a Debian-family host:
+
+```bash
+export JWT_SECRET='a long random string'
+ansible-playbook -i ansible/inventory.ini ansible/playbook.yml
+```
+
+Copy `ansible/inventory.example.ini` to `ansible/inventory.ini` (gitignored) and set the host. The playbook refuses to run without `JWT_SECRET`. It does not copy `.env` or a hosted MongoDB URI. Compose starts a local database.
+
+## How this maps to the scoring criteria
+
+1. **Functionality.** Sign up, sign in, field rules, protected `GET /api/auth/me`, and the welcome page with logout.
+2. **Production-readiness.** bcrypt hashes, httpOnly session cookie, Helmet, CORS allow-list, validation that rejects extra fields, rate limiting, secrets only from the environment, and a non-root API container.
+3. **Code quality.** Separate auth and user modules, DTO validation, strict TypeScript, and tests around the rules and the HTTP API.
+4. **Delivery.** Two apps, Compose, and one command to test each app.
+5. **Bonus.** Pino logging with redacted cookies and passwords, a single error response shape, automated tests, Jenkins and Ansible, and Swagger.
